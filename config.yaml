@@ -1,0 +1,13 @@
+gcp_project: lacuna-bigquery
+bq_location: US                  # multi-region; BigQuery ML and Serverless Spark both work here
+datasets: {raw: raw, features: features, ml: ml}
+# Own channel is read with mine=true (the account you log in with).
+# Benchmark channels are resolved by handle; unknown handles are skipped with a warning.
+benchmark_handles:
+  - "@BRKsEDU"
+  - "@alanzoka"
+  - "@GameplayRJ"
+  - "@DavyJones"
+  - "@FunkyBlackCat"
+max_videos_per_channel: 300
+analytics_lookback_days: 365
