@@ -48,3 +48,30 @@ def youtube_credentials(client_file: Path = ROOT / "client_secret.json",
         creds = flow.run_local_server(port=0)
     token_file.write_text(creds.to_json(), encoding="utf-8")
     return creds
+
+
+# Receita (Lacuna Divergente, 11/12/2026). Token SEPARADO para nao quebrar o token
+# atual (local e Railway): pedir um escopo novo num refresh token antigo da invalid_scope.
+MONETARY_SCOPES = SCOPES + [
+    "https://www.googleapis.com/auth/yt-analytics-monetary.readonly",
+]
+
+
+def revenue_credentials(client_file: Path = ROOT / "client_secret.json",
+                        token_file: Path = ROOT / "token_monetary.json") -> Credentials:
+    """Credenciais com o escopo monetario. A 1a vez abre o navegador (o dono autoriza
+    com a conta DONA do canal); depois renova sozinho pelo token_monetary.json."""
+    creds = None
+    if token_file.exists():
+        creds = Credentials.from_authorized_user_file(str(token_file), MONETARY_SCOPES)
+    if creds and creds.valid:
+        return creds
+    if creds and creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+    else:
+        if not client_file.exists():
+            raise SystemExit(f"OAuth client file not found: {client_file}.")
+        flow = InstalledAppFlow.from_client_secrets_file(str(client_file), MONETARY_SCOPES)
+        creds = flow.run_local_server(port=0, prompt="consent", access_type="offline")
+    token_file.write_text(creds.to_json(), encoding="utf-8")
+    return creds
