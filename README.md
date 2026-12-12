@@ -23,8 +23,20 @@ No keys live in this repo. BigQuery uses Application Default Credentials; YouTub
 5. Run `sql/first_look.sql` in the BigQuery console.
 6. Daily collection: `powershell -ExecutionPolicy Bypass -File .\register_daily.ps1` registers a Windows scheduled task that runs run.ps1 every day at 07:00 (or at the next boot if the PC was off). Before relying on it, set the OAuth consent screen's publishing status to **In production**: while it is in **Testing**, Google expires the YouTube refresh token after 7 days and the daily run stops. Re-running on the same day replaces that day's data instead of duplicating it.
 
+## Retention study (local, Skynet)
+`ingest/retention_to_bq.py` pulls the audience retention curve of each Lacuna video (YouTube Analytics `audienceRetention`: 100 points, `audienceWatchRatio` and `relativeRetentionPerformance`) and marks the strongest drops in seconds, using the video length from the Data API. It is a study, so it runs on the owner's machine with the same `token.json` as `run.ps1` (no new scope, no new consent) and is not part of `job.py` or Railway yet.
+
+```powershell
+.\.venv\Scripts\python ingest\retention_to_bq.py --limit 5 --no-bq --out out\retencao   # try it: CSVs only
+.\.venv\Scripts\python ingest\retention_to_bq.py                                        # all videos -> BigQuery
+.\.venv\Scripts\python ingest\retention_to_bq.py --video VIDEO_ID --top 8                # one video, more drops
+```
+Run `run.ps1` once first so `.venv` and `token.json` exist. Tables: `raw.video_retention` (curve) and `features.retention_drops` (top drops per video); `sql/retention_drops.sql` lists them with titles. Videos with few views return no curve. A drop shows where people left, not why: confirm a cause by re-editing that stretch and reposting.
+
+Tests (no API calls): `python -m unittest discover -s tests -t .`
+
 ## Layout
-- `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders
+- `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
 - `lacuna_bq/` — auth, config, BigQuery helpers
 - `spark/features.py` — PySpark feature job
 - `sql/` — first look, long-tail analysis, still-growing check and the evergreen BQML model
