@@ -118,6 +118,9 @@ def main(argv: list[str] | None = None) -> None:
             print(f"warning: video not found, skipped: {vid}")
             continue
         duration, published = meta[vid]
+        if published > end:  # published today: no complete day yet, the API rejects start > end (412)
+            print(f"{vid}: published {published}, no complete day yet")
+            continue
         pts = retention_points(ya, vid, published, end, args.audience)
         if not pts:
             print(f"{vid}: no retention data yet (too few views or too new)")
