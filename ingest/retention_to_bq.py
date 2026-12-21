@@ -5,7 +5,7 @@ Tables:
                               relativeRetentionPerformance
   features.retention_drops    the strongest falls of each curve, in seconds (top N per video)
 
-Study first, routine later: this runs on the owner's machine (Skynet) with the same OAuth token as
+Study first, routine later: this runs on the owner's machine with the same OAuth token as
 the other loaders (token.json, scope yt-analytics.readonly). It is not part of job.py / Railway.
 
 Usage:

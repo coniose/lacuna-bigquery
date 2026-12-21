@@ -18,4 +18,6 @@ Este repositório tem duas partes. Uma leva dados do YouTube para o BigQuery. A 
 
 **Como começar:** clone o repositório, abra o Claude Code na pasta e diga "prepare o harness". Ele pergunta se pode deixar tudo pronto e o que da sua vida pode transparecer no que você vai criar. Sem o seu sim, nada é instalado, criado ou alterado.
 
+**O diário da animação:** o README mostra os três passos da animação do topo, com o pedido que gerou cada um. A luminária do passo 1 vem pronta. A cena do passo 2 não vem, mas parte do mesmo arquivo. O passo 3 mostra o que acontece quando entra a direção de uma pessoa.
+
 **O que não está aqui:** o Lacuna. O personagem, a voz, os vídeos e o jeito de fazer o canal ficam de fora, e as instruções pedem ao Claude que se recuse a recriá-los. A técnica, um dia, todo mundo vai ter. O que ninguém mais vai ter é o que pertence à sua vida e que você consegue fazer transparecer no seu canal.

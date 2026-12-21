@@ -1,5 +1,5 @@
 gcp_project: lacuna-bigquery
-bq_location: US                  # multi-region; BigQuery ML and Serverless Spark both work here
+bq_location: US                  # multi-region; BigQuery ML works here
 datasets: {raw: raw, features: features, ml: ml}
 # Own channel is read with mine=true (the account you log in with).
 # Benchmark channels are resolved by handle; unknown handles are skipped with a warning.

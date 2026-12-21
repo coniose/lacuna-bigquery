@@ -1,8 +1,12 @@
 # lacuna-bigquery
 
-![A desk lamp jumps along big letters, falls into the gap of the U and lands in a black and white world, where the letters of LACUNA change into another word](docs/media/lacuna-readme.gif)
+*The animation below has a short glitch effect.*
 
-**[Watch the full animation](docs/media/lacuna-readme.mp4)** (12 seconds, no sound)
+![A desk lamp lands in the gap of a big letter U, in a black and white world where the word LACUNA changes into another word. A glitch breaks the picture and the world comes back in purple, magenta and cyan. The lamp now has horns and one narrow eye](docs/media/step-3.gif)
+
+**[Watch the full animation](docs/media/step-3.mp4)** (17 seconds, no sound)
+
+It took three steps to get here, and [the requests that made each one are below](#how-did-this-animation-get-here).
 
 Two things I built for my YouTube channel, Lacuna.py, opened up as a portfolio:
 
@@ -18,6 +22,35 @@ You spend the time the AI saves on judging, not on publishing more. This harness
 > The technique is something everyone will have one day. What they will not have is what belongs only to you, to your life, and that you manage to let show through your channel.
 
 **Video:** not recorded yet. The first video made with this public version will go here, together with the conversation that judged it.
+
+### How did this animation get here?
+
+One person asked, the AI built, and the person looked and asked again. Nothing was planned as three versions. The process is recorded here so that you can use it as a guide for your own.
+
+**Step 1. The lamp**
+
+![The same orange desk lamp in three poses: at rest, dipping a little, then looking up](docs/media/step-1.png)
+
+- **The request:** a small example, inside the harness, that anyone can render.
+- **What came out:** a lamp with a skeleton, worn paint and an ink outline. These are three frames of [the example](harness/blender/example_lamp.py) you can render below.
+
+**Step 2. The video**
+
+![The lamp falls into the gap of the U and lands in a black and white world, where the letters change](docs/media/step-2.gif)
+
+- **The request:** the lamp jumps from letter to letter until the U. Before it falls, "it looks at the camera, then goes back to its original position and falls". The camera dives with it, into a place split between white and black, "as if that dimension had always been there".
+- **What came out:** [12 seconds](docs/media/step-2.mp4), with the same lamp from step 1.
+
+**Step 3. The final version**
+
+- **The request:** "It is the same animation, only now it has one more step, from second 11 on." A glitch "corrupts the whole universe and it becomes our palette". Both halves of the world start to move, and the lamp turns into "an evil lamp".
+- **What came out:** the animation at the top of this page.
+
+> This request is the last one because I chose to stop here. By now you can see that it is possible to go further and further.
+
+**What you get, and what you bring.** The lamp from step 1 is in this repository, and [one command](#start) renders its frames. Step 2 starts from that same file and the same method. Its scene is not included. The lamp, the look, the checks and the method are, and you build the rest with Claude. Step 3 shows what happens when a person's direction comes in: the palette, the glitch and the evil lamp came from my channel, and they are not here. Yours will look different, and that is the point.
+
+> This process is the proof that you can get there with this harness. The limit is your imagination. You add quality instead of quantity.
 
 ### Start
 
@@ -60,7 +93,7 @@ Lacuna. The character, the voice, the videos and the way the channel is made are
 
 ### License
 
-The code and texts in this repository are under the [MIT license](LICENSE). The license does not cover the Lacuna name, character, voice or videos, or the animation in `docs/media`.
+The code and texts in this repository are under the [MIT license](LICENSE). The license does not cover the Lacuna name, character, voice or videos, or the animations of steps 2 and 3 (`docs/media/step-2.*` and `docs/media/step-3.*`).
 
 ---
 
@@ -70,15 +103,13 @@ An end-to-end pipeline on Google Cloud built on real data from my channel, Lacun
 
 ## Architecture
 1. **Ingest:** YouTube Data API (public stats for Lacuna + benchmark channels) and YouTube Analytics API (Lacuna only: watch time, average view %, traffic sources) land in BigQuery `raw`.
-2. **Transform (PySpark on Serverless Spark):** latest snapshot per video, features such as topic, hook type, duration bucket, publish hour, title length -> `features`.
-3. **Model (BigQuery ML):** long-term focus. `sql/long_tail.sql` shows how much of its launch pace each Lacuna video keeps after day 14 (adjustable) and from where (search, suggested, feed). `sql/still_growing.sql` measures which videos 90+ days old still gain views on every tracked channel (needs ~14 days of daily snapshots). `sql/longevity_model.sql` trains a boosted tree on that "evergreen" label, with global explanations.
-4. **Serve:** Looker Studio dashboard, and an MCP tool so content agents can ask which topics are breaking out.
+2. **Model (BigQuery ML):** long-term focus. `sql/long_tail.sql` shows how much of its launch pace each Lacuna video keeps after day 14 (adjustable) and from where (search, suggested, feed). `sql/still_growing.sql` measures which videos 90+ days old still gain views on every tracked channel (needs ~14 days of daily snapshots). `sql/longevity_model.sql` builds a few features per video (duration bucket, publish hour, title length) and trains a boosted tree on that "evergreen" label, with global explanations.
+3. **Serve:** the tables are ready for a dashboard, such as Looker Studio. The dashboard itself is not in this repository.
 
 No keys live in this repo. BigQuery uses Application Default Credentials; YouTube uses an OAuth desktop flow whose client file and token stay on the machine that runs it (both git-ignored).
 
 ## Cost guardrails
 - BigQuery stays within the free tier (10 GiB storage, 1 TiB queries per month).
-- Serverless Spark runs a few minutes per day on the minimum profile.
 - The GCP project has a budget with alerts at 50/90/100%.
 
 ## Run it (Windows, PowerShell)
@@ -89,7 +120,7 @@ No keys live in this repo. BigQuery uses Application Default Credentials; YouTub
 5. Run `sql/first_look.sql` in the BigQuery console.
 6. Daily collection: `powershell -ExecutionPolicy Bypass -File .\register_daily.ps1` registers a Windows scheduled task that runs run.ps1 every day at 07:00 (or at the next boot if the PC was off). Before relying on it, set the OAuth consent screen's publishing status to **In production**: while it is in **Testing**, Google expires the YouTube refresh token after 7 days and the daily run stops. Re-running on the same day replaces that day's data instead of duplicating it.
 
-## Retention study (local, Skynet)
+## Retention study (local)
 `ingest/retention_to_bq.py` pulls the audience retention curve of each Lacuna video (YouTube Analytics `audienceRetention`: 100 points, `audienceWatchRatio` and `relativeRetentionPerformance`) and marks the strongest drops in seconds, using the video length from the Data API. It is a study, so it runs on the owner's machine with the same `token.json` as `run.ps1` (no new scope, no new consent) and is not part of `job.py` or Railway yet.
 
 ```powershell
@@ -104,7 +135,6 @@ Tests (no API calls): `python -m unittest tests.test_retention`. To run every te
 ## Layout
 - `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
 - `lacuna_bq/` — auth, config, BigQuery helpers
-- `spark/features.py` — PySpark feature job
 - `sql/` — first look, long-tail analysis, still-growing check and the evergreen BQML model
 
 ## Daily run on Railway (no PC needed)
