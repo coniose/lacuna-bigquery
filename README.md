@@ -46,7 +46,7 @@ One person asked, the AI built, and the person looked and asked again. Nothing w
 - **The request:** "It is the same animation, only now it has one more step, from second 11 on." A glitch "corrupts the whole universe and it becomes our palette". Both halves of the world start to move, and the lamp turns into "an evil lamp".
 - **What came out:** [the 17-second version](docs/media/step-3.mp4), without sound. A shorter cut of it plays at the top of this page.
 
-<!-- step-3-video -->
+https://github.com/user-attachments/assets/3522f0c7-da43-4f29-a56d-4f289630fa76
 
 > This request is the last one because I chose to stop here. By now you can see that it is possible to go further and further.
 
