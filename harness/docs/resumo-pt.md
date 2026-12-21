@@ -1,5 +1,7 @@
 # Resumo em português
 
+Este repositório ajuda você a traduzir a sua imaginação em animação 3D, com o Blender e uma IA como o Claude. A ideia é crescer em qualidade, não em quantidade.
+
 Este repositório tem duas partes. Uma leva dados do YouTube para o BigQuery. A outra, a pasta `harness/`, é um jeito de fazer vídeos com IA em que uma pessoa decide o que é bom.
 
 **Como ter qualidade em vez de quantidade com IA?** Use o tempo que a IA economiza para julgar, não para publicar mais. Escreva a sua direção antes do primeiro roteiro, acerte a história com formas simples, deixe a máquina conferir o que é de máquina e diga não e anote o motivo.

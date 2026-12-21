@@ -1,16 +1,16 @@
-# lacuna-bigquery
+# lacuna-bigquery: better 3D animation with Blender and AI
+
+This repository helps you turn what you imagine into 3D animation, using Blender and an AI such as Claude. The aim is for you to grow in quality, not in quantity: you describe the idea, the AI builds it in Blender, and you decide when it is good.
 
 *The animation below has a short glitch effect.*
 
 ![A desk lamp lands in the gap of a big letter U, in a black and white world where the word LACUNA changes into another word. A glitch breaks the picture and the world comes back in purple, magenta and cyan. The lamp now has horns and one narrow eye](docs/media/step-3.gif)
 
-**[Watch the full animation](docs/media/step-3.mp4)** (17 seconds, no sound)
-
-It took three steps to get here, and [the requests that made each one are below](#how-did-this-animation-get-here).
+It took three steps to get here: a still 3D image, a 12-second video and the final version. [The request that made each one, and the full video, are below](#how-did-this-animation-get-here).
 
 Two things I built for my YouTube channel, Lacuna.py, opened up as a portfolio:
 
-1. **[A harness for making videos with AI](#how-do-you-make-good-videos-with-ai-instead-of-many)**, where a person decides what is good.
+1. **[A harness for making animation and videos with AI](#how-do-you-make-good-videos-with-ai-instead-of-many)**, where a person decides what is good. It is written for Claude Code. The method is plain text and Python, so another AI can read it too, but I have only used it with Claude.
 2. **[A YouTube-to-BigQuery pipeline](#what-makes-a-youtube-short-break-out)**, which studies what makes a Short break out.
 
 *Resumo em português: [harness/docs/resumo-pt.md](harness/docs/resumo-pt.md)*
@@ -27,24 +27,26 @@ You spend the time the AI saves on judging, not on publishing more. This harness
 
 One person asked, the AI built, and the person looked and asked again. Nothing was planned as three versions. The process is recorded here so that you can use it as a guide for your own.
 
-**Step 1. The lamp**
+**Step 1. The still image**
 
 ![The same orange desk lamp in three poses: at rest, dipping a little, then looking up](docs/media/step-1.png)
 
 - **The request:** a small example, inside the harness, that anyone can render.
 - **What came out:** a lamp with a skeleton, worn paint and an ink outline. These are three frames of [the example](harness/blender/example_lamp.py) you can render below.
 
-**Step 2. The video**
+**Step 2. The 12-second video**
 
 ![The lamp falls into the gap of the U and lands in a black and white world, where the letters change](docs/media/step-2.gif)
 
 - **The request:** the lamp jumps from letter to letter until the U. Before it falls, "it looks at the camera, then goes back to its original position and falls". The camera dives with it, into a place split between white and black, "as if that dimension had always been there".
 - **What came out:** [12 seconds](docs/media/step-2.mp4), with the same lamp from step 1.
 
-**Step 3. The final version**
+**Step 3. The final version, with the evil lamp**
 
 - **The request:** "It is the same animation, only now it has one more step, from second 11 on." A glitch "corrupts the whole universe and it becomes our palette". Both halves of the world start to move, and the lamp turns into "an evil lamp".
-- **What came out:** the animation at the top of this page.
+- **What came out:** [the 17-second version](docs/media/step-3.mp4), without sound. A shorter cut of it plays at the top of this page.
+
+<!-- step-3-video -->
 
 > This request is the last one because I chose to stop here. By now you can see that it is possible to go further and further.
 
@@ -136,6 +138,8 @@ Tests (no API calls): `python -m unittest tests.test_retention`. To run every te
 - `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
 - `lacuna_bq/` — auth, config, BigQuery helpers
 - `sql/` — first look, long-tail analysis, still-growing check and the evergreen BQML model
+- `job.py` — the daily run; `tests/` — the tests
+- `harness/` — [the harness](#how-do-you-make-good-videos-with-ai-instead-of-many)
 
 ## Daily run on Railway (no PC needed)
 The service runs `python job.py` on a cron schedule (10:00 UTC = 07:00 São Paulo). Credentials live only in Railway variables, never in the repo:
