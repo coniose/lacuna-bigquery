@@ -11,6 +11,7 @@ from unittest import mock
 
 import numpy as np
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 from harness.gates import frames
 from harness.mining import outliers
@@ -74,6 +75,19 @@ class Leakscan(unittest.TestCase):
         self.assertIn("Anthropic key", self.names("sk-" + "ant-" + "a" * 30))
         self.assertIn("assigned secret", self.names("pass" + "word = '" + "a1" * 10 + "'"))
         self.assertIn("password in an address", self.names("postgres://me:" + "hunter22" + "@db.local/x"))
+
+    def test_noise_in_a_picture_is_not_a_word_but_a_caption_is(self):
+        what = lambda data: [level for level, _ in leakscan.scan_file("a.gif", "a.gif", data, ["zq7"])]
+        self.assertEqual(what(b"\0\x91zq7\xfe\xff"), ["LOOK"])
+        self.assertEqual(what(b"\0\x01made by zq7\x02\xff"), ["LOOK", "LEAK"])
+        self.assertEqual(what(b"\0Author\0zq7\0\xff"), ["LOOK", "LEAK"])
+
+    def test_a_name_in_real_metadata(self):
+        for word, saved in (("zelda", "Zelda"), ("josé", "José"), ("zelda", "Zelda".encode("utf-16-le").decode("latin-1"))):
+            image, info = io.BytesIO(), PngInfo()
+            info.add_text("Author", saved) if saved != "José" else info.add_itxt("Author", saved)
+            Image.new("RGB", (4, 4)).save(image, "PNG", pnginfo=info)
+            self.assertIn("LEAK", [level for level, _ in leakscan.scan_file("a.png", "a.png", image.getvalue(), [word])], saved)
 
     def test_people(self):
         self.assertIn("e-mail", self.names("write to someone" + "@" + "mail.com"))

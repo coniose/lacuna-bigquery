@@ -16,6 +16,7 @@ Collection `cards`, one document per decision. The id is the piece and its versi
 | `question` | The one decision being asked |
 | `options`, `recommendation` | The choices and which one you would take |
 | `files` | Paths of the full-quality files |
+| `sha256` | The fingerprint that `harness/gates/video.py` printed for the exact file being judged |
 | `replaced_by` | On an adjusted card, the id of the version that took its place. The old card then leaves the queue |
 | `verdict` | After the vote: the person's words, short |
 

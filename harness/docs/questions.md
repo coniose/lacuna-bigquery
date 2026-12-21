@@ -16,6 +16,8 @@ Answered in the folder where the work happens:
 - [How does an AI animate in Blender without broken geometry?](../blender/README.md)
 - [How do you review the queue without drowning in it?](../desk/README.md)
 - [How do you find what works without copying it?](../mining/README.md)
+- [How do you decide what video to make next?](planning.md)
+- [How do you keep an AI from stating things that are not true?](facts.md)
 
 ## How do you get quality instead of quantity when you make content and animation with AI?
 
@@ -55,7 +57,7 @@ Three tests for a finished script:
 
 In three layers, from cheap to expensive, and never by whoever built it.
 
-1. **Checks** find what is broken: `harness/blender/gates.py` before the render, `harness/gates/frames.py` after it.
+1. **Checks** find what is broken: `harness/blender/gates.py` before the render, `harness/gates/frames.py` after it, `harness/gates/video.py` on the finished file.
 2. **Fresh eyes** find what is unclear. Give a second agent the brief and the pictures, but not the builder's opinion. An agent that is told "this fixes the hand" will see a fixed hand.
 3. **You** decide if it is good.
 
@@ -70,6 +72,7 @@ Yes, plainly and without making it the subject. Follow the disclosure rules of t
 The programs here are free: Blender, Python and this code. You pay for the AI and for your time. The harness has no fixed price per video, because length, retries and the model you choose change it many times over, so measure your own:
 
 - Write down time and tokens per video from the first one.
+- Split your tokens before the week starts, with brakes. [COORDINATOR.md](../COORDINATOR.md) has an example.
 - Use a small model for simple checks and a large one for direction and final review.
 - Render few and small frames until the animation is right. The example renders one frame in four.
 - Drop any stage that has not changed a result in ten videos.

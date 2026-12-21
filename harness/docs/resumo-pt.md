@@ -10,6 +10,10 @@ Este repositório tem duas partes. Uma leva dados do YouTube para o BigQuery. A 
 - Uma mesa de aprovação: página privada com o que espera o seu voto. O voto é na conversa e o Claude anota.
 - Um buscador de vídeos fora da curva, que compara cada vídeo com o próprio canal.
 - Instruções para coordenar várias sessões, uma por vídeo.
+- Um jeito de escolher a pauta: a fome (o que as pessoas já querem), o prato (o que você serve) e o molho (o que só você põe).
+- A regra do fato: cada afirmação conferida na fonte oficial, e o erro corrigido em público.
+- Checagem do vídeo pronto: volume, tela preta, imagem congelada, sobra de voz e a impressão digital do arquivo aprovado.
+- Uma caixa de cartas entre as sessões, que avisa quando chega recado sem gastar tokens.
 - Um verificador de vazamentos, para rodar antes de publicar código.
 
 **Como começar:** clone o repositório, abra o Claude Code na pasta e diga "prepare o harness". Ele pergunta se pode deixar tudo pronto e o que da sua vida pode transparecer no que você vai criar. Sem o seu sim, nada é instalado, criado ou alterado.

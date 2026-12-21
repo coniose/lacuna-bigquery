@@ -60,6 +60,7 @@ PRIVATE_FILE = re.compile(
     r"|[^/]*[._-]key\.json|id_(?:rsa|ed25519|ecdsa)|[^/]*\.(?:pem|p12|pfx|key)|\.netrc|\.npmrc|\.pypirc|cookies\.txt"
     r"|\.leakwords|\.desk\.json)$|^direction/")
 PICTURE = re.compile(r"(?i)\.(?:png|jpe?g|gif|webp|bmp|tiff?|psd|blend\d*|mp4|mov|webm|mp3|wav|zip|pdf)$")
+LEGIBLE = re.compile(rb"(?:[\x20-\x7e]|[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}){8,}")  # shorter runs in a picture are mostly noise
 REVIEWED = "leakscan: ok"
 
 
@@ -96,6 +97,14 @@ def level(what):
     return "LOOK" if what in HINTS else "LEAK"
 
 
+def hidden(data, words):
+    """Private words in the bytes of a picture or video. Noise spells short words by accident, so those must stand alone."""
+    text = data.decode("utf-8", "replace").casefold() + "\n" + data[::2].decode("latin-1").casefold() + "\n" + data[1::2].decode("latin-1").casefold()
+    for word in map(str.casefold, words):
+        if word in text if len(word.encode()) > 4 else re.search(rf"(?:^|[\x00-\x1f]){re.escape(word)}(?:$|[\x00-\x1f])", text):
+            yield word
+
+
 def scan_file(where, name, data, words=()):
     """('LEAK' or 'LOOK', message) for one file, given its path and its bytes."""
     found = []
@@ -104,6 +113,8 @@ def scan_file(where, name, data, words=()):
     found += [(level(what), f"{where}: {what} in the file name") for _, what, _ in scan_text(name, words)]
     if PICTURE.search(name) or b"\0" in data[:8000]:
         found.append(("LOOK", f"{where}: open it and look"))
+        found += [("LEAK", f"{where}: private word inside: {masked(word)}") for word in hidden(data, words)]
+        data = b"\n".join(LEGIBLE.findall(data))
     text = data.decode("utf-8", "replace")
     return found + [(level(what), f"{where}:{line}: {what}: {excerpt}") for line, what, excerpt in scan_text(text, words)]
 
