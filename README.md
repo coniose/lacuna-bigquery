@@ -1,5 +1,9 @@
 # lacuna-bigquery
 
+![A desk lamp jumps along big letters, falls into the gap of the U and lands in a black and white world, where the letters of LACUNA change into another word](docs/media/lacuna-readme.gif)
+
+**[Watch the full animation](docs/media/lacuna-readme.mp4)** (12 seconds, no sound)
+
 Two things I built for my YouTube channel, Lacuna.py, opened up as a portfolio:
 
 1. **[A harness for making videos with AI](#how-do-you-make-good-videos-with-ai-instead-of-many)**, where a person decides what is good.
@@ -41,7 +45,11 @@ If `blender` is not found, use the full path of the program, such as `"C:\Progra
 | How does an AI animate in Blender without broken geometry? | [harness/blender](harness/blender/README.md) |
 | How do you review what the AI made without drowning in it? | [harness/desk](harness/desk/README.md) |
 | How do you coordinate several AI sessions, one per video? | [harness/COORDINATOR.md](harness/COORDINATOR.md) |
+| How do you decide what video to make next? | [harness/docs/planning.md](harness/docs/planning.md) |
 | How do you find what works without copying it? | [harness/mining](harness/mining/README.md) |
+| How do you keep an AI from stating things that are not true? | [harness/docs/facts.md](harness/docs/facts.md) |
+| How do you check a finished video before anyone watches it? | [harness/gates/video.py](harness/gates/video.py) |
+| How do sessions leave each other messages? | [harness/tools/mailbox.py](harness/tools/mailbox.py) |
 | How do you keep your voice? What does it cost? Should you say it is AI? | [harness/docs/questions.md](harness/docs/questions.md) |
 | How do you check for leaked keys before you push? | [harness/tools/leakscan.py](harness/tools/leakscan.py) |
 | What do these words mean? | [harness/docs/glossary.md](harness/docs/glossary.md) |
@@ -52,13 +60,13 @@ Lacuna. The character, the voice, the videos and the way the channel is made are
 
 ### License
 
-The code and texts in this repository are under the [MIT license](LICENSE). The license does not cover the Lacuna name, character, voice or videos.
+The code and texts in this repository are under the [MIT license](LICENSE). The license does not cover the Lacuna name, character, voice or videos, or the animation in `docs/media`.
 
 ---
 
 # What makes a YouTube Short break out?
 
-An end-to-end pipeline on Google Cloud built on real data from my channel, Lacuna.py, benchmarked against large Brazilian GTA channels.
+An end-to-end pipeline on Google Cloud built on real data from my channel, Lacuna.py, benchmarked against channels you choose.
 
 ## Architecture
 1. **Ingest:** YouTube Data API (public stats for Lacuna + benchmark channels) and YouTube Analytics API (Lacuna only: watch time, average view %, traffic sources) land in BigQuery `raw`.
@@ -74,7 +82,7 @@ No keys live in this repo. BigQuery uses Application Default Credentials; YouTub
 - The GCP project has a budget with alerts at 50/90/100%.
 
 ## Run it (Windows, PowerShell)
-1. Install gcloud if missing (`winget install Google.CloudSDK`, then open a new PowerShell). Run `gcloud auth application-default login` with the account that owns the GCP project, then `gcloud auth application-default set-quota-project <project-id>`. Set `gcp_project` in `config.yaml`. run.ps1 checks this login first and stops with instructions if it is missing.
+1. Install gcloud if missing (`winget install Google.CloudSDK`, then open a new PowerShell). Run `gcloud auth application-default login` with the account that owns the GCP project, then `gcloud auth application-default set-quota-project <project-id>`. Set `gcp_project` in `config.yaml` and replace the two placeholder channels under `benchmark_handles` with the ones you want to compare with. To keep that list private, set the `BENCHMARK_HANDLES` environment variable instead, with the handles separated by commas (saved for your Windows user, so that the daily task sees it). run.ps1 checks this login first and stops with instructions if it is missing.
 2. Enable BigQuery, BigQuery Storage, YouTube Data API v3 and YouTube Analytics API on the project.
 3. In Google Cloud console: APIs & Services > OAuth consent screen (External, testing, add as test user the Google account that owns the YouTube channel, which may differ from your main account) > Credentials > Create OAuth client ID > Desktop app. Download the JSON as `client_secret.json` into this folder.
 4. `powershell -ExecutionPolicy Bypass -File .\run.ps1` (Windows blocks unsigned scripts by default; this bypass applies to this run only). The first run opens a browser to authorize read-only access: sign in with the account that owns the channel.
@@ -91,7 +99,7 @@ No keys live in this repo. BigQuery uses Application Default Credentials; YouTub
 ```
 Run `run.ps1` once first so `.venv` and `token.json` exist. Tables: `raw.video_retention` (curve) and `features.retention_drops` (top drops per video); `sql/retention_drops.sql` lists them with titles. Videos with few views return no curve. A drop shows where people left, not why: confirm a cause by re-editing that stretch and reposting.
 
-Tests (no API calls): `python -m unittest tests.test_retention`. To include the harness, install `harness/requirements.txt` and run `python -m unittest discover -s tests -t .`
+Tests (no API calls): `python -m unittest tests.test_retention`. To run every test, harness included, install `requirements.txt` and `harness/requirements.txt`, then run `python -m unittest discover -s tests -t .`
 
 ## Layout
 - `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
@@ -102,5 +110,6 @@ Tests (no API calls): `python -m unittest tests.test_retention`. To include the 
 ## Daily run on Railway (no PC needed)
 The service runs `python job.py` on a cron schedule (10:00 UTC = 07:00 São Paulo). Credentials live only in Railway variables, never in the repo:
 - `GCP_SA_JSON`: the whole JSON key of a service account with the roles BigQuery Data Editor and BigQuery Job User on the project.
+- `BENCHMARK_HANDLES`: the channels you compare with, separated by commas. Without it, the job reads the placeholders in `config.yaml` and skips them.
 - `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`: from the local `token.json` created by the first run.
 The OAuth consent screen must be **In production**; in **Testing** Google expires the refresh token after 7 days.
