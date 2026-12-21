@@ -1,4 +1,4 @@
-# Run on the machine where you are logged in (Skynet). No keys are stored in the repo.
+# Run on the machine where you are logged in. No keys are stored in the repo.
 $ErrorActionPreference = "Stop"
 
 # 1. BigQuery login (Application Default Credentials) must exist before anything else.

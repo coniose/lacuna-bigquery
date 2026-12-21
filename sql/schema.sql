@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS raw.video_snapshots (
   views INT64, likes INT64, comments INT64
 ) PARTITION BY snapshot_date CLUSTER BY channel_id, video_id;
 
--- retention study (ingest/retention_to_bq.py, run locally on Skynet)
+-- retention study (ingest/retention_to_bq.py, run locally)
 CREATE TABLE IF NOT EXISTS raw.video_retention (
   snapshot_date DATE, video_id STRING, duration_s INT64, elapsed_ratio FLOAT64, elapsed_s FLOAT64,
   audience_watch_ratio FLOAT64, relative_retention_performance FLOAT64, loaded_at TIMESTAMP

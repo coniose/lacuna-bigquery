@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approval desk</title>
+<meta name="claude:search" content="A private approval desk for video work made with AI. It lists the pieces waiting for one person's judgment, with the media, what to look at, what is weak and the options, then recent judgments and the vote log. The page only shows the queue: the person votes in the conversation and Claude records it. Similar to a review queue or an approval board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1c1613,#f6efe8);--soft:light-dark(#6a5c53,#b9aaa0);--line:light-dark(#dccfc5,#41372f);--lamp:#e8873a;--on-lamp:#1c1613;--room:light-dark(#2f6f6a,#1f4f4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--lamp);color:var(--on-lamp)}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+h2{font-size:26px;font-weight:800;margin-bottom:20px}
+h3{font-size:22px;font-weight:800}
+header p{margin:10px 0 0;max-width:60ch}
+#status{font-weight:600}
+.card{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:24px;border-top:2px solid var(--ink)}
+.media{display:grid;gap:12px;align-content:start}
+.media img,.media video{width:100%;max-height:70vh;object-fit:contain;background:var(--room);display:block}
+.media audio{width:100%}
+figure{margin:0}figcaption,.meta{color:var(--soft);font-size:14px}
+dl{margin:14px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;max-width:68ch;overflow-wrap:anywhere;white-space:pre-line}
+ul{margin:0;padding-left:1.2em}
+a{color:inherit}a:focus-visible,video:focus-visible{outline:3px solid var(--room);outline-offset:2px}
+.row{padding-block:14px;border-top:1px solid var(--line)}
+.row b{font-weight:600}.row p{margin:4px 0 0;max-width:75ch;overflow-wrap:anywhere;white-space:pre-line}
+.empty{color:var(--soft);margin:0}
+@media(min-width:760px){.card.has-media{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Approval desk</h1>
+  <p id="status" role="status">Opening the queue…</p>
+  <p>This page shows what is waiting. You debate and vote in the conversation with Claude, and Claude records your words here. Approving a piece does not publish it.</p>
+</header>
+<main>
+  <section class="band"><h2>To watch and listen</h2><div id="pieces"></div></section>
+  <section class="band"><h2>Quick decisions</h2><div id="decisions"></div></section>
+  <section class="band"><h2>Latest judgments</h2><div id="judged"></div></section>
+  <section class="band"><h2>Vote log</h2><div id="votes"></div></section>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  // Everything stored is text written by someone else: it only ever reaches the page through textContent.
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = String(text); if (cls) e.className = cls; return e; };
+  const safe = url => typeof url === "string" && (url.startsWith("https://") || url.startsWith("/_blob/"));
+  const list = value => Array.isArray(value) ? value : [];
+  const time = value => { const t = Date.parse(value); return Number.isNaN(t) ? 0 : t; };
+  const when = value => time(value) ? new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+  const VERDICT = { approved: "Approved", adjust: "Adjust", rejected: "Rejected" };
+
+  const medium = m => {
+    if (!m || !safe(m.url)) return null;
+    const box = el("figure"), kind = ["video", "audio"].includes(m.kind) ? m.kind : "img";
+    const node = el(kind);
+    if (kind === "img") { node.alt = m.caption || ""; node.loading = "lazy"; } else { node.controls = true; node.preload = "metadata"; }
+    node.src = m.url;
+    box.append(node);
+    if (m.caption) box.append(el("figcaption", m.caption));
+    return box;
+  };
+
+  const facts = (card, rows) => {
+    const dl = el("dl");
+    for (const [label, value] of rows) {
+      const items = list(value);
+      if (!items.length && (Array.isArray(value) || !value)) continue;
+      dl.append(el("dt", label));
+      const dd = el("dd");
+      if (items.length) { const ul = el("ul"); items.forEach(i => ul.append(el("li", i))); dd.append(ul); } else dd.textContent = String(value);
+      dl.append(dd);
+    }
+    card.append(dl);
+  };
+
+  const piece = c => {
+    const card = el("article", null, "card"), text = el("div"), media = list(c.media).map(medium).filter(Boolean);
+    if (media.length) { const box = el("div", null, "media"); box.append(...media); card.append(box); card.classList.add("has-media"); }
+    text.append(el("h3", c.title || c.id), el("div", [c.status === "adjust" ? "Being adjusted" : "Waiting for you", c.version && `version ${c.version}`, when(c.created)].filter(Boolean).join(" · "), "meta"));
+    facts(text, [["What it is", c.what], ["Look at", c.look_at], ["What is weak", c.weak], ["Decision", c.question], ["Options", c.options], ["Recommendation", c.recommendation], ["Files", c.files]]);
+    card.append(text);
+    return card;
+  };
+
+  const row = (title, meta, text) => {
+    const box = el("div", null, "row");
+    box.append(el("b", title), el("div", meta, "meta"));
+    if (text) box.append(el("p", text));
+    return box;
+  };
+
+  const fill = (id, nodes, empty) => $(id).replaceChildren(...(nodes.length ? nodes : [el("p", empty, "empty")]));
+
+  // Redrawing would stop a video that is playing, so a card is rebuilt only when its content changed.
+  const drawn = new Map();
+  const drawPieces = cards => {
+    if (!cards.length) { drawn.clear(); return fill("pieces", [], "Nothing to watch right now."); }
+    const box = $("pieces"), keep = new Set(cards.map(c => c.id));
+    if (!drawn.size) box.replaceChildren();
+    for (const [id, old] of drawn) if (!keep.has(id)) { old.node.remove(); drawn.delete(id); }
+    cards.forEach((c, i) => {
+      const key = JSON.stringify(c), old = drawn.get(c.id);
+      if (!old || old.key !== key) { const node = piece(c); if (old) old.node.replaceWith(node); drawn.set(c.id, { key, node }); }
+      const { node } = drawn.get(c.id);
+      if (box.children[i] !== node) box.insertBefore(node, box.children[i] || null);
+    });
+  };
+
+  const showCards = snap => {
+    const all = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    const open = all.filter(c => !["approved", "rejected"].includes(c.status) && !c.replaced_by)
+      .sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0) || time(a.created) - time(b.created));
+    const hasMedia = c => list(c.media).some(m => m && safe(m.url));
+    drawPieces(open.filter(hasMedia));
+    fill("decisions", open.filter(c => !hasMedia(c)).map(piece), "No open question.");
+    fill("judged", all.filter(c => VERDICT[c.status]).sort((a, b) => time(b.judged) - time(a.judged)).slice(0, 12)
+      .map(c => row(c.title || c.id, [VERDICT[c.status], when(c.judged)].filter(Boolean).join(" · "), c.verdict)), "No judgment yet.");
+    const waiting = open.filter(c => c.status !== "adjust").length;
+    $("status").textContent = waiting === 0 ? "Nothing is waiting for you." : waiting === 1 ? "1 piece is waiting for you." : `${waiting} pieces are waiting for you.`;
+  };
+
+  const showVotes = snap => {
+    const votes = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => time(b.at) - time(a.at));
+    fill("votes", votes.slice(0, 40).map(v => row(v.card || v.id, [VERDICT[v.vote] || v.vote, when(v.at)].filter(Boolean).join(" · "), v.words)), "Votes appear here in your own words.");
+  };
+
+  const lost = () => { $("status").textContent = "The queue did not open. Reload the page, or check that you are signed in to the account that owns it."; };
+  const start = async () => {
+    const timer = setTimeout(lost, 10000);
+    try {
+      const db = await claude.use("db");
+      if (!db) { clearTimeout(timer); return lost(); }
+      db.collection("cards").onSnapshot(s => { clearTimeout(timer); showCards(s); }, () => { clearTimeout(timer); lost(); });
+      db.collection("votes").onSnapshot(showVotes, () => fill("votes", [], "The vote log did not open."));
+    } catch { clearTimeout(timer); lost(); }
+  };
+  start();
+}
+</script>
+</body>
+</html>
