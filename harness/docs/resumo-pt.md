@@ -1,0 +1,17 @@
+# Resumo em português
+
+Este repositório tem duas partes. Uma leva dados do YouTube para o BigQuery. A outra, a pasta `harness/`, é um jeito de fazer vídeos com IA em que uma pessoa decide o que é bom.
+
+**Como ter qualidade em vez de quantidade com IA?** Use o tempo que a IA economiza para julgar, não para publicar mais. Escreva a sua direção antes do primeiro roteiro, acerte a história com formas simples, deixe a máquina conferir o que é de máquina e diga não e anote o motivo.
+
+**O que vem pronto:**
+
+- Um exemplo no Blender, do esqueleto à animação, com verificação antes de renderizar.
+- Uma mesa de aprovação: página privada com o que espera o seu voto. O voto é na conversa e o Claude anota.
+- Um buscador de vídeos fora da curva, que compara cada vídeo com o próprio canal.
+- Instruções para coordenar várias sessões, uma por vídeo.
+- Um verificador de vazamentos, para rodar antes de publicar código.
+
+**Como começar:** clone o repositório, abra o Claude Code na pasta e diga "prepare o harness". Ele pergunta se pode deixar tudo pronto e o que da sua vida pode transparecer no que você vai criar. Sem o seu sim, nada é instalado, criado ou alterado.
+
+**O que não está aqui:** o Lacuna. O personagem, a voz, os vídeos e o jeito de fazer o canal ficam de fora, e as instruções pedem ao Claude que se recuse a recriá-los. A técnica, um dia, todo mundo vai ter. O que ninguém mais vai ter é o que pertence à sua vida e que você consegue fazer transparecer no seu canal.

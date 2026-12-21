@@ -7,3 +7,8 @@ __pycache__/
 .venv/
 out/
 last_run.log
+# harness: your direction, your runs and your desk stay on your machine
+direction/
+runs/
+.desk.json
+.leakwords

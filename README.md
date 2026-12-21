@@ -1,6 +1,64 @@
 # lacuna-bigquery
 
-What makes a YouTube Short break out? An end-to-end pipeline on Google Cloud built on real data from my channel, Lacuna.py, benchmarked against large Brazilian GTA channels.
+Two things I built for my YouTube channel, Lacuna.py, opened up as a portfolio:
+
+1. **[A harness for making videos with AI](#how-do-you-make-good-videos-with-ai-instead-of-many)**, where a person decides what is good.
+2. **[A YouTube-to-BigQuery pipeline](#what-makes-a-youtube-short-break-out)**, which studies what makes a Short break out.
+
+*Resumo em português: [harness/docs/resumo-pt.md](harness/docs/resumo-pt.md)*
+
+## How do you make good videos with AI, instead of many?
+
+You spend the time the AI saves on judging, not on publishing more. This harness is built around that: the AI models, rigs, textures, animates and checks its own geometry, and nothing counts as finished until a person has watched it and said yes.
+
+> The technique is something everyone will have one day. What they will not have is what belongs only to you, to your life, and that you manage to let show through your channel.
+
+**Video:** not recorded yet. The first video made with this public version will go here, together with the conversation that judged it.
+
+### Start
+
+Clone the repository, open Claude Code in the folder and say: **"Set up the harness."**
+
+Claude asks two things before touching anything: whether it may prepare everything so you can work the way I do, and what from your own life could show through in what you make. With your yes, it checks your tools, renders a small example, creates your private approval desk and offers one coordinated session per video.
+
+To try only the example, you need Blender 4.2+ and Python 3.11+:
+
+```
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+source .venv/bin/activate         # macOS and Linux (there, the first line may need python3)
+pip install -r harness/requirements.txt
+blender -b --factory-startup --python-exit-code 1 --python harness/blender/example_lamp.py -- --out runs/lamp --scale 50
+python harness/gates/frames.py runs/lamp/frames --sheet runs/lamp/sheet.png
+```
+
+If `blender` is not found, use the full path of the program, such as `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"` on Windows or `/Applications/Blender.app/Contents/MacOS/Blender` on macOS. In PowerShell, put `&` before a path in quotes.
+
+### What is inside
+
+| Question | Where |
+|---|---|
+| How does an AI animate in Blender without broken geometry? | [harness/blender](harness/blender/README.md) |
+| How do you review what the AI made without drowning in it? | [harness/desk](harness/desk/README.md) |
+| How do you coordinate several AI sessions, one per video? | [harness/COORDINATOR.md](harness/COORDINATOR.md) |
+| How do you find what works without copying it? | [harness/mining](harness/mining/README.md) |
+| How do you keep your voice? What does it cost? Should you say it is AI? | [harness/docs/questions.md](harness/docs/questions.md) |
+| How do you check for leaked keys before you push? | [harness/tools/leakscan.py](harness/tools/leakscan.py) |
+| What do these words mean? | [harness/docs/glossary.md](harness/docs/glossary.md) |
+
+### What is not inside
+
+Lacuna. The character, the voice, the videos and the way the channel is made are not here, and `CLAUDE.md` tells Claude to refuse to recreate them. The engine is open. The direction is yours to bring.
+
+### License
+
+The code and texts in this repository are under the [MIT license](LICENSE). The license does not cover the Lacuna name, character, voice or videos.
+
+---
+
+# What makes a YouTube Short break out?
+
+An end-to-end pipeline on Google Cloud built on real data from my channel, Lacuna.py, benchmarked against large Brazilian GTA channels.
 
 ## Architecture
 1. **Ingest:** YouTube Data API (public stats for Lacuna + benchmark channels) and YouTube Analytics API (Lacuna only: watch time, average view %, traffic sources) land in BigQuery `raw`.
@@ -33,7 +91,7 @@ No keys live in this repo. BigQuery uses Application Default Credentials; YouTub
 ```
 Run `run.ps1` once first so `.venv` and `token.json` exist. Tables: `raw.video_retention` (curve) and `features.retention_drops` (top drops per video); `sql/retention_drops.sql` lists them with titles. Videos with few views return no curve. A drop shows where people left, not why: confirm a cause by re-editing that stretch and reposting.
 
-Tests (no API calls): `python -m unittest discover -s tests -t .`
+Tests (no API calls): `python -m unittest tests.test_retention`. To include the harness, install `harness/requirements.txt` and run `python -m unittest discover -s tests -t .`
 
 ## Layout
 - `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
