@@ -13,7 +13,9 @@ WITH latest AS (
   WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM raw.video_traffic)
   GROUP BY 1
 ), watch AS (
-  SELECT video_id, AVG(avg_view_pct) AS avg_view_pct FROM raw.video_daily GROUP BY 1
+  -- weighted by views: a day with 14 views must not count as much as launch day
+  SELECT video_id, SAFE_DIVIDE(SUM(avg_view_pct * views), SUM(views)) AS avg_view_pct
+  FROM raw.video_daily GROUP BY 1
 )
 SELECT l.is_short, COUNT(*) AS videos,
        APPROX_QUANTILES(l.views, 2)[OFFSET(1)] AS median_views, MAX(l.views) AS max_views,

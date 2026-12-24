@@ -6,8 +6,15 @@ CREATE SCHEMA IF NOT EXISTS ml;
 CREATE TABLE IF NOT EXISTS raw.video_snapshots (
   snapshot_date DATE, channel_id STRING, video_id STRING, published_at TIMESTAMP,
   channel_title STRING, is_own_channel BOOL, title STRING, description STRING, tags ARRAY<STRING>, duration_s INT64, is_short BOOL,
-  views INT64, likes INT64, comments INT64
+  views INT64, likes INT64, comments INT64, privacy_status STRING, publish_at TIMESTAMP
 ) PARTITION BY snapshot_date CLUSTER BY channel_id, video_id;
+
+-- the whole channel per day (ingest/analytics_to_bq.py). It also counts videos that left the upload list,
+-- so it can be higher than the sum of raw.video_daily.
+CREATE TABLE IF NOT EXISTS raw.channel_daily (
+  day DATE, views INT64, minutes_watched FLOAT64, likes INT64, subscribers_gained INT64, subscribers_lost INT64,
+  loaded_at TIMESTAMP
+) PARTITION BY day;
 
 -- retention study (ingest/retention_to_bq.py, run locally)
 CREATE TABLE IF NOT EXISTS raw.video_retention (

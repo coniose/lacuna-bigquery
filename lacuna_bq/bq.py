@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 
+from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 from google.oauth2 import service_account
 
@@ -22,6 +23,18 @@ def ensure_datasets(bq: bigquery.Client, cfg: dict) -> None:
         ds = bigquery.Dataset(f"{cfg['gcp_project']}.{name}")
         ds.location = cfg["bq_location"]
         bq.create_dataset(ds, exists_ok=True)
+
+
+def known_video_ids(bq: bigquery.Client, cfg: dict, channel_id: str) -> list[str]:
+    """Videos of a channel seen in earlier snapshots, newest first. Empty on the first run."""
+    table = f"{cfg['gcp_project']}.{cfg['datasets']['raw']}.video_snapshots"
+    job = bigquery.QueryJobConfig(query_parameters=[bigquery.ScalarQueryParameter("c", "STRING", channel_id)])
+    try:
+        rows = bq.query(f"SELECT video_id FROM `{table}` WHERE channel_id = @c GROUP BY 1 ORDER BY MAX(published_at) DESC",
+                        job_config=job).result()
+    except NotFound:
+        return []
+    return [r.video_id for r in rows]
 
 
 def load_rows(bq: bigquery.Client, table: str, rows: list[dict], schema: list,

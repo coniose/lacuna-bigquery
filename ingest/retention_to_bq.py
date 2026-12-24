@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lacuna_bq import auth, config, retention  # noqa: E402
+from lacuna_bq import auth, config, retention, uploads  # noqa: E402
 
 CURVE_FIELDS = [
     ("snapshot_date", "DATE"), ("video_id", "STRING"), ("duration_s", "INT64"),
@@ -39,19 +39,10 @@ DROP_FIELDS = [
 ]
 
 
-def own_videos(yt) -> list[tuple[str, str]]:
-    """(video_id, published date YYYY-MM-DD) for every upload of the logged-in channel."""
+def own_videos(yt) -> list[str]:
+    """Every upload of the logged-in channel."""
     ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
-    pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    out, token = [], None
-    while True:
-        r = yt.playlistItems().list(part="contentDetails", playlistId=pl, maxResults=50, pageToken=token).execute()
-        for it in r["items"]:
-            cd = it["contentDetails"]
-            out.append((cd["videoId"], cd.get("videoPublishedAt", "2020-01-01")[:10]))
-        token = r.get("nextPageToken")
-        if not token:
-            return out
+    return uploads.list_uploads(yt, ch["contentDetails"]["relatedPlaylists"]["uploads"])[0]
 
 
 def video_meta(yt, ids: list[str]) -> dict[str, tuple[int, str]]:
@@ -104,7 +95,7 @@ def main(argv: list[str] | None = None) -> None:
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
     ya = build("youtubeAnalytics", "v2", credentials=creds, cache_discovery=False)
 
-    ids = args.video or [vid for vid, _ in own_videos(yt)]
+    ids = args.video or own_videos(yt)
     if args.limit:
         ids = ids[:args.limit]
     meta = video_meta(yt, ids)

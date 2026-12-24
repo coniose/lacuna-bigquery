@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from google.cloud import bigquery  # noqa: E402
 from googleapiclient.discovery import build  # noqa: E402
 
-from lacuna_bq import auth, bq as bqh, config  # noqa: E402
+from lacuna_bq import auth, bq as bqh, config, uploads  # noqa: E402
 
 SCHEMA = [
     bigquery.SchemaField("snapshot_date", "DATE"),
@@ -29,6 +29,8 @@ SCHEMA = [
     bigquery.SchemaField("views", "INT64"),
     bigquery.SchemaField("likes", "INT64"),
     bigquery.SchemaField("comments", "INT64"),
+    bigquery.SchemaField("privacy_status", "STRING"),   # public | private | unlisted (scheduled = private + publish_at)
+    bigquery.SchemaField("publish_at", "TIMESTAMP"),
 ]
 
 
@@ -56,27 +58,13 @@ def channels(yt, cfg: dict) -> list[tuple[str, str, str, bool]]:
     return out
 
 
-def video_ids(yt, playlist_id: str, limit: int) -> Iterator[str]:
-    token, n = None, 0
-    while True:
-        r = yt.playlistItems().list(part="contentDetails", playlistId=playlist_id,
-                                    maxResults=50, pageToken=token).execute()
-        for it in r["items"]:
-            yield it["contentDetails"]["videoId"]
-            n += 1
-            if n >= limit:
-                return
-        token = r.get("nextPageToken")
-        if not token:
-            return
-
-
 def video_rows(yt, ch: tuple, ids: list[str], snapshot: str) -> Iterator[dict]:
     channel_id, channel_title, _, is_own = ch
     for i in range(0, len(ids), 50):
-        r = yt.videos().list(part="snippet,statistics,contentDetails", id=",".join(ids[i:i + 50])).execute()
+        r = yt.videos().list(part="snippet,statistics,contentDetails,status", id=",".join(ids[i:i + 50])).execute()
         for v in r["items"]:
             sn, st, cd = v["snippet"], v.get("statistics", {}), v["contentDetails"]
+            stt = v.get("status", {})
             secs = iso_duration_seconds(cd.get("duration", ""))
             yield {
                 "snapshot_date": snapshot,
@@ -93,6 +81,8 @@ def video_rows(yt, ch: tuple, ids: list[str], snapshot: str) -> Iterator[dict]:
                 "views": int(st.get("viewCount", 0)),
                 "likes": int(st.get("likeCount", 0)),
                 "comments": int(st.get("commentCount", 0)),
+                "privacy_status": stt.get("privacyStatus"),
+                "publish_at": stt.get("publishAt"),
             }
 
 
@@ -104,7 +94,8 @@ def main() -> None:
     snapshot = dt.date.today().isoformat()
     rows: list[dict] = []
     for ch in channels(yt, cfg):
-        ids = list(video_ids(yt, ch[2], cfg["max_videos_per_channel"]))
+        ids, _ = uploads.list_uploads(yt, ch[2], limit=cfg["max_videos_per_channel"], channel_id=ch[0],
+                                      known=lambda c=ch[0]: bqh.known_video_ids(bq, cfg, c))
         rows.extend(video_rows(yt, ch, ids, snapshot))
         print(f"{ch[1]}: {len(ids)} videos")
     table = f"{cfg['gcp_project']}.{cfg['datasets']['raw']}.video_snapshots"
