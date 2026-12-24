@@ -17,7 +17,8 @@ per_video AS (
          SUM(IF(DATE_DIFF(d.day, m.pub_day, DAY) BETWEEN 0 AND 6, d.views, 0)) AS views_week1,
          SUM(IF(DATE_DIFF(d.day, m.pub_day, DAY) >= tail_from, d.views, 0)) AS views_tail,
          SUM(IF(DATE_DIFF(d.day, m.pub_day, DAY) BETWEEN 14 AND 20, d.views, 0)) AS views_d14_20,
-         AVG(d.avg_view_pct) AS avg_view_pct
+         -- weighted by views: a day with 14 views must not count as much as launch day
+         SAFE_DIVIDE(SUM(d.avg_view_pct * d.views), SUM(d.views)) AS avg_view_pct
   FROM meta m JOIN raw.video_daily d USING (video_id)
   GROUP BY 1
 ), traffic AS (

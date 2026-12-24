@@ -136,7 +136,7 @@ Tests (no API calls): `python -m unittest tests.test_retention`. To run every te
 
 ## Layout
 - `ingest/youtube_to_bq.py`, `ingest/analytics_to_bq.py` — loaders; `ingest/retention_to_bq.py` — retention study (local)
-- `lacuna_bq/` — auth, config, BigQuery helpers
+- `lacuna_bq/` — auth, config, BigQuery helpers and `uploads.py`, the complete upload list (YouTube's own list can repeat a video at a page break and leave another out)
 - `sql/` — first look, long-tail analysis, still-growing check and the evergreen BQML model
 - `job.py` — the daily run; `tests/` — the tests
 - `harness/` — [the harness](#how-do-you-make-good-videos-with-ai-instead-of-many)
